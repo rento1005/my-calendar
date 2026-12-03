@@ -30,7 +30,19 @@
     </div>
     <h2 id="selectedDate">日付を選択してください</h2>
 
+
     <input type="text" id="eventInput" placeholder="予定を入力">
+
+    <p>
+        開始時間：
+        <input type="time" id="startTime">
+    </p>
+
+    <p>
+        終了時間：
+        <input type="time" id="endTime">
+    </p>
+
     <button onclick="addEvent()">予定を追加</button>
 
     <ul id="eventList"></ul>

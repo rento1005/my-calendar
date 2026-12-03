@@ -75,34 +75,50 @@ function changeMonth(value) {
 showCalendar();
 
 // 予定を追加する
+
 function addEvent() {
     const input = document.getElementById("eventInput");
+    const start = document.getElementById("startTime").value;
+    const end = document.getElementById("endTime").value;
+
     const text = input.value;
 
-    // 日付が選択されているか確認
     if (selectedDate === "") {
         alert("日付を選択してください");
         return;
     }
 
-    // 予定が入力されているか確認
     if (text === "") {
         alert("予定を入力してください");
         return;
     }
 
-    // 日付ごとに予定を保存
+    if (start === "" || end === "") {
+        alert("開始時間と終了時間を選択してください");
+        return;
+    }
+
+    if (start >= end) {
+        alert("終了時間は開始時間より後にしてください");
+        return;
+    }
+
     if (!events[selectedDate]) {
         events[selectedDate] = [];
     }
 
-    events[selectedDate].push(text);
+    events[selectedDate].push({
+        name: text,
+        start: start,
+        end: end
+    });
+
     localStorage.setItem("events", JSON.stringify(events));
 
-    // 入力欄を空にする
     input.value = "";
+    document.getElementById("startTime").value = "";
+    document.getElementById("endTime").value = "";
 
-    // カレンダーと予定を表示
     showCalendar();
     showEvents();
 }
@@ -116,19 +132,21 @@ function showEvents() {
 
     const eventArray = events[selectedDate] || [];
 
-    eventArray.forEach(function (event, index) {
+    eventArray.forEach(function(event, index) {
         const li = document.createElement("li");
 
-        li.textContent = event + " ";
+        li.textContent =
+            event.start + "～" + event.end + " " + event.name + " ";
 
-        // 削除ボタンを作成
         const button = document.createElement("button");
         button.textContent = "削除";
 
-        button.onclick = function () {
+        button.onclick = function() {
             events[selectedDate].splice(index, 1);
+
             localStorage.setItem("events", JSON.stringify(events));
 
+            showCalendar();
             showEvents();
         };
 
@@ -136,5 +154,6 @@ function showEvents() {
         list.appendChild(li);
     });
 }
+
 
 
