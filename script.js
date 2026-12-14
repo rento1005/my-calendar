@@ -76,12 +76,11 @@ showCalendar();
 
 // 予定を追加する
 
-function addEvent() {
-    const input = document.getElementById("eventInput");
+
+async function addEvent() {
+    const text = document.getElementById("eventInput").value;
     const start = document.getElementById("startTime").value;
     const end = document.getElementById("endTime").value;
-
-    const text = input.value;
 
     if (selectedDate === "") {
         alert("日付を選択してください");
@@ -103,25 +102,38 @@ function addEvent() {
         return;
     }
 
-    if (!events[selectedDate]) {
-        events[selectedDate] = [];
+    const formData = new FormData();
+    formData.append("date", selectedDate);
+    formData.append("title", text);
+    formData.append("start", start);
+    formData.append("end", end);
+
+    try {
+        const response = await fetch("add_event.php", {
+            method: "POST",
+            body: formData
+        });
+
+        const result = await response.text();
+
+        if (!response.ok) {
+            throw new Error(result);
+        }
+
+        alert(result);
+
+        document.getElementById("eventInput").value = "";
+        document.getElementById("startTime").value = "";
+        document.getElementById("endTime").value = "";
+
+        showCalendar();
+        showEvents();
+
+    } catch (error) {
+        alert("予定の保存に失敗しました：" + error.message);
     }
-
-    events[selectedDate].push({
-        name: text,
-        start: start,
-        end: end
-    });
-
-    localStorage.setItem("events", JSON.stringify(events));
-
-    input.value = "";
-    document.getElementById("startTime").value = "";
-    document.getElementById("endTime").value = "";
-
-    showCalendar();
-    showEvents();
 }
+
 
 
 // 予定を表示する
@@ -132,7 +144,7 @@ function showEvents() {
 
     const eventArray = events[selectedDate] || [];
 
-    eventArray.forEach(function(event, index) {
+    eventArray.forEach(function (event, index) {
         const li = document.createElement("li");
 
         li.textContent =
@@ -141,7 +153,7 @@ function showEvents() {
         const button = document.createElement("button");
         button.textContent = "削除";
 
-        button.onclick = function() {
+        button.onclick = function () {
             events[selectedDate].splice(index, 1);
 
             localStorage.setItem("events", JSON.stringify(events));
